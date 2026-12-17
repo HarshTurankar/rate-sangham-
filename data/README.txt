@@ -1,0 +1,1 @@
+Local SQLite databases are created here when PostgreSQL is not configured. This distributable ZIP intentionally excludes live database files. For migration, pass the old project's data folder to migrate_sqlite_to_postgres.py.

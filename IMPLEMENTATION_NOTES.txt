@@ -1,0 +1,51 @@
+RATESANGAM SECURITY, DATABASE AND PERFORMANCE UPDATE
+
+Implemented in this bundle:
+- Login gate for both Global View and State View pages, APIs and static assets.
+- Configurable admin username/password from .env; password hashed in memory using Werkzeug's password hashing.
+- Eight-hour sessions, HttpOnly/SameSite cookies, HTTPS secure-cookie setting, CSRF checks on POST requests, and in-process failed-login cooldown.
+- Health endpoint /healthz for hosting health checks.
+- SQLite remains available locally; PostgreSQL backend can be selected with RATESANGAM_DATABASE_URL.
+- PostgreSQL uses separate list_mode and state_mode schemas to keep similarly named tables isolated.
+- Added SQLite-to-PostgreSQL migration utility with consistent SQLite snapshots and overwrite refusal by default.
+- Excel import scans a read-only workbook twice rather than materializing every worksheet row at once; it validates the whole workbook before replacing saved rows.
+- Added database indexes for history and job status queries.
+- Preserved exact-match-only distributor mapping, source request pacing, retries, cooldowns and recovery logic.
+- Added Render configuration, install/start scripts and Windows file-picker guidance.
+- Distributable ZIP intentionally excludes database files and .env secrets.
+
+Verification performed:
+- All Python source files passed AST syntax parsing.
+- Both JavaScript files passed Node syntax checks.
+- SQLite adapter smoke test passed: insert, commit, read, and connection context closure.
+- PostgreSQL SQL translation and schema DDL transformation were statically checked.
+- Full Flask test suite and a live PostgreSQL migration could not be run in this build environment because Flask/Waitress/psycopg dependencies could not be downloaded (network/DNS unavailable). Run the documented test suite on your Windows machine after installing requirements, and validate migration against a test PostgreSQL database before production.
+
+Limitations:
+- The login gate currently has one configured administrator account. It does not yet provide separate employee accounts, role permissions, or an admin user-management screen.
+- Failed-login cooldown is in-process and resets when the server restarts. For internet-facing multi-user production, add persistent rate limiting and individual accounts.
+- PostgreSQL support requires a real database URL and provider-side backup/SSL configuration. This ZIP does not provision or pay for a database.
+- No live IOCL scrape speed or price accuracy is guaranteed by offline checks.
+
+MULTI-USER ACCOUNTS (UPDATED)
+After starting RateSangam and signing in as an administrator, open
+http://127.0.0.1:5500/admin/users to create and manage accounts. The page supports
+employee/admin roles, password reset, and enable/disable. Usernames must be 3-80
+characters using letters, numbers, dot, underscore, or hyphen. Passwords must be
+at least 12 characters. Passwords are stored as password hashes.
+
+The first configured RATESANGAM_ADMIN_USERNAME / RATESANGAM_ADMIN_PASSWORD is
+created in the user store if it does not already exist. Changing those .env values
+later does not reset an existing account; use the User Management page to reset it.
+For SQLite, account records are stored in data/users.sqlite3. When
+RATESANGAM_DATABASE_URL is set, account records are stored in PostgreSQL schema
+auth_mode. This is separate from the list_mode and state_mode schemas.
+
+PostgreSQL migration checklist: back up the entire existing data folder, create a
+PostgreSQL database, set RATESANGAM_DATABASE_URL privately in .env, run the migration
+script against the original data folder, compare row counts and sample rates, then
+restart and test both collection modes and user logins. Do not point the migration
+at the active live database and do not use --replace unless you intentionally want
+to replace existing PostgreSQL target data after a backup.
+
+User management update: the application now includes an integrated account menu, IST login timestamps, a last-login field, and an administrator-only Access & Permissions page. Employee permissions cover Global View, State View, and collect/modify actions. Existing SQLite/PostgreSQL user tables are upgraded additively without dropping account rows. Existing employees receive enabled permissions by default for compatibility. Rate datasets remain shared across users.

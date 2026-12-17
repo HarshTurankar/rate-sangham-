@@ -1,0 +1,25 @@
+RateSangam: Windows file picker opens slowly
+
+Diagnosis
+- RateSangam uses the browser's native Windows file picker when you click Choose Excel file. The application cannot control how quickly Windows Explorer opens.
+- The reported 1–5 MB workbook with fewer than 1,000 rows is unlikely to explain a delay that happens before the file is selected.
+- RateSangam already supports dragging and dropping an .xlsx file onto the upload box. This avoids opening the picker each time.
+
+Quick workaround
+1. Open File Explorer with Win+E and navigate to the folder containing the workbook.
+2. Keep that Explorer window open.
+3. In RateSangam, drag the .xlsx workbook from Explorer onto the Upload Excel area.
+4. Confirm the import only after checking the filename and warning. Importing replaces the Global View list, mappings and history.
+
+Windows checks if Explorer itself is slow
+1. Test the file picker in another app, such as Notepad: press Win+R, type notepad, press Enter, then press Ctrl+O. If that dialog is also slow, the delay is Windows-side rather than RateSangam-side.
+2. In File Explorer, navigate directly to the workbook folder rather than using Home/Quick access. Try a local folder such as C:\RateSangamFiles instead of a network drive or a cloud-synced folder.
+3. In File Explorer Options, under General, use Open File Explorer to: This PC. If Home/Quick access is slow, clear File Explorer history there. These are optional Windows settings; no settings are changed by this ZIP.
+4. If the folder itself hangs, close unnecessary Explorer windows and restart Windows Explorer from Task Manager. Save work first.
+5. Ensure Windows has free disk space and restart the PC if the file picker remains slow.
+
+Scope of this update
+- Added clearer instructions for drag-and-drop upload in the Global View.
+- Added this troubleshooting guide.
+- Did not change database contents, import semantics, automatic collection, or the application UI structure.
+- This is a workaround and diagnosis guide, not a claim that RateSangam can speed up Windows Explorer itself.

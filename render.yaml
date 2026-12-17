@@ -1,0 +1,26 @@
+# RateSangam Render web service using an existing Neon Free PostgreSQL database.
+# Neon is provisioned separately; paste its connection string into the
+# RATESANGAM_DATABASE_URL environment variable in the Render dashboard.
+services:
+  - type: web
+    name: ratesangam
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:application --bind 0.0.0.0:$PORT --workers 1 --threads 8 --timeout 120
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.5"
+      - key: RATESANGAM_SECRET_KEY
+        generateValue: true
+      - key: RATESANGAM_ADMIN_USERNAME
+        sync: false
+      - key: RATESANGAM_ADMIN_PASSWORD
+        sync: false
+      - key: RATESANGAM_COOKIE_SECURE
+        value: "true"
+      - key: RATESANGAM_DATABASE_URL
+        sync: false

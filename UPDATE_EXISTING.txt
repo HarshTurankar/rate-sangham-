@@ -1,0 +1,17 @@
+UPDATE WITHOUT LOSING YOUR SAVED DATA
+
+1. Stop the old server: press Ctrl+C in its terminal.
+2. Back up its entire data folder.
+3. Extract this ZIP into a NEW folder. Files are at the ZIP root.
+4. Copy the old data folder into the new folder beside app.py.
+5. Open that new folder in VS Code and run:
+   py -m pip install -r requirements.txt
+   py app.py
+6. Open http://127.0.0.1:5500
+7. In Excel list mode, clear filters to All states and click Resume collection.
+   Do not upload again if you want to keep saved mappings and prices.
+
+Old-version interrupted list jobs require this first manual resume because they
+have no stored scope. Jobs started with this version remember their scope and
+resume automatically when the server is restarted after an interruption.
+Only one server should run on port 5500.
